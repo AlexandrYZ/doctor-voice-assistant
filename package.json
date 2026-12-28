@@ -1,0 +1,33 @@
+{
+  "name": "doctor-voice-assistant",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4174 --strictPort",
+    "test": "node --test tests/*.test.js",
+    "model": "sh scripts/tinyasr.sh && sh scripts/model.sh",
+    "predev": "npm run model",
+    "prebuild": "npm run model",
+    "test:ui": "node tests/ui.mjs && node tests/recovery.mjs && node tests/device.mjs",
+    "test:voice": "sh tests/sample.sh && node tests/dialogue.mjs",
+    "model:tinyasr": "sh scripts/tinyasr.sh",
+    "test:tinyasr": "ASR=tinyasr npm run test:voice"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vosk-browser": "^0.0.8"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  },
+  "overrides": {
+    "uuid": "11.1.1"
+  }
+}
