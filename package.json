@@ -7,12 +7,12 @@
     "build": "vite build",
     "preview": "vite preview --port 4174 --strictPort",
     "test": "node --test tests/*.test.js",
-    "model": "sh scripts/tinyasr.sh && sh scripts/model.sh",
-    "predev": "npm run model",
-    "prebuild": "npm run model",
+    "check:models": "node scripts/check-models.js",
+    "predev": "npm run check:models",
+    "prebuild": "npm run check:models",
     "test:ui": "node tests/ui.mjs && node tests/recovery.mjs && node tests/device.mjs",
     "test:voice": "sh tests/sample.sh && node tests/dialogue.mjs",
-    "model:tinyasr": "sh scripts/tinyasr.sh",
+    "test:terms": "node tests/terms.mjs",
     "test:tinyasr": "ASR=tinyasr npm run test:voice"
   },
   "dependencies": {

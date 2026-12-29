@@ -6,14 +6,14 @@
 
 ## Локальный запуск
 
-Проверено с Node.js 26 и npm 11 на macOS. Для первой сборки нужны curl, shasum, unzip и tar.
+Проверено с Node.js 26 и npm 11 на macOS.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Откройте адрес, который напечатает Vite. Перед первым запуском скрипт загрузит TinyASR из закреплённой версии на GitHub и ZIP модели Vosk с alphacephei.com, проверит SHA-256 и перепакует Vosk для vosk-browser. Если ZIP Vosk уже есть, до запуска выполните `npm run model -- /путь/к/архиву.zip`.
+Откройте адрес, который напечатает Vite. Архив Vosk и файлы TinyASR хранятся в Git в каталоге [public/](public/) и входят в обычный клон репозитория. Перед запуском и сборкой `npm run check:models` проверяет их SHA-256 локально. Источники и лицензии указаны в [NOTICE.txt](public/NOTICE.txt).
 
 ## Как использовать возможности телефона
 

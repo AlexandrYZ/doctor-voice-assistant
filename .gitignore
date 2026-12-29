@@ -6,12 +6,7 @@ resources/
 !.env.example
 node_modules/
 dist/
-public/*.tar.gz
 test-results/
 
 doctor-voice-web.zip
-
-public/tinyasr/*.gz
-public/tinyasr/*.wasm
-
 doctor-voice-source.zip
