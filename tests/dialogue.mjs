@@ -61,7 +61,7 @@ try {
   try {
     const page = await browser.newPage(devices['Pixel 7'])
     await page.goto(base)
-    if (process.env.ASR === 'tinyasr') await page.locator('.engine select').selectOption('tinyasr')
+    if (process.env.ASR !== 'tinyasr') await page.locator('.engine select').selectOption('vosk')
     const click = (name) => page.getByRole('button', { name, exact: true }).click()
     await click('Начать запись')
     await page.waitForSelector('.recording')

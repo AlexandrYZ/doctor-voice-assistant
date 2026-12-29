@@ -4,6 +4,9 @@ const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
   await page.goto(process.env.BASE_URL || 'http://localhost:4174/')
+  const engine = page.getByLabel('Способ распознавания')
+  assert.equal(await engine.inputValue(), 'tinyasr')
+  await engine.selectOption('vosk')
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'mediaDevices', {
@@ -16,7 +19,7 @@ try {
   await click('Начать запись')
   await page.waitForSelector('.caption.error')
   assert.match(await page.locator('.caption').textContent(), /Нет доступа/)
-  await page.locator('.engine select').selectOption('tinyasr')
+  await engine.selectOption('tinyasr')
   await click('Начать запись')
   await click('Отменить')
   await page.waitForSelector('.idle')

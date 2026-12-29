@@ -43,7 +43,7 @@ for (const engine of process.env.WEBKIT ? [webkit] : [chromium, webkit]) {
         Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: media } })
       }, readFileSync(wav).toString('base64'))
     const tiny = process.env.ASR === 'tinyasr'
-    if (tiny) await page.locator('.engine select').selectOption('tinyasr')
+    if (!tiny) await page.locator('.engine select').selectOption('vosk')
     const start = Date.now()
     await page.getByText('Начать запись').click()
     await page.waitForSelector('.recording,.error', { timeout: 30000 })

@@ -449,13 +449,42 @@ header button svg {
   width: 19px;
   background: var(--teal);
 }
-.words {
+.words,
+.original {
   margin-top: 17px;
   white-space: pre-line;
   overflow-wrap: anywhere;
   max-height: 220px;
   overflow: auto;
   line-height: 1.7;
+}
+.dictionary,
+.review {
+  margin-top: 12px;
+}
+.dictionary summary {
+  cursor: pointer;
+  color: var(--deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+.original {
+  margin-top: 8px;
+  color: #40586a;
+}
+.suggestions {
+  background: #f4f7fa;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+.suggestions p {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.suggestions button,
+.review {
+  min-height: 36px;
 }
 .empty {
   color: #81909f;

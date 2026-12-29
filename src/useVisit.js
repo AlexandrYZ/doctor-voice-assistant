@@ -4,11 +4,16 @@ import { demoFor } from './content'
 import { capture } from './audio'
 import { captureDevice } from './deviceSpeech'
 import { useDeviceSpeech } from './useDeviceSpeech'
+import { correctMedicalTerms } from './medicalTerms'
+
+function joinText(previous, next) {
+  return [previous, next].filter(Boolean).join('\n')
+}
 
 export function useVisit() {
   const [phase, status] = useState('idle')
   const [error, warn] = useState('')
-  const [transcript, write] = useState('')
+  const [{ transcript, original }, setTranscript] = useState({ transcript: '', original: '' })
   const [partial, draft] = useState('')
   const [edits, save] = useState({})
   const [seconds, time] = useState(0)
@@ -24,7 +29,7 @@ export function useVisit() {
   const finished = phase === 'finished'
   const loading = phase === 'loading' || phase === 'permission'
   const busy = demo || recording || loading || phase === 'stopping'
-  const text = [transcript, partial].filter(Boolean).join('\n')
+  const text = joinText(transcript, partial)
   const fields = useMemo(
     () => withBMI({ ...extract(text, finished), ...edits }),
     [text, finished, edits],
@@ -32,8 +37,15 @@ export function useVisit() {
   const count = Object.keys(fields).filter((key) => key !== 'bmi' && fields[key].trim()).length
   const [showOxygen, setShowOxygen] = useState(false)
   const dirty = Boolean(text || count || seconds || Object.keys(edits).length)
-  function append(t) {
-    if (t) write((old) => [old, t].filter(Boolean).join('\n'))
+  function write(text) {
+    setTranscript({ transcript: text, original: text })
+  }
+  function append(raw, corrected = raw) {
+    if (raw)
+      setTranscript((old) => ({
+        transcript: joinText(old.transcript, corrected),
+        original: joinText(old.original, raw),
+      }))
     draft('')
   }
   useEffect(() => {
@@ -87,7 +99,7 @@ export function useVisit() {
         signal: controller.signal,
         onReady: () => status('permission'),
         onLevel: meter,
-        onText: (t, final) => (final ? append(t) : draft(t)),
+        onText: (t, final) => (final ? append(t, correctMedicalTerms(t)) : draft(t)),
         onEnd: (message) => {
           warn(message)
           draft('')
@@ -161,6 +173,7 @@ export function useVisit() {
     },
     error,
     text,
+    original: original !== transcript ? original : '',
     fields,
     showOxygen,
     revealOxygen: () => setShowOxygen(true),

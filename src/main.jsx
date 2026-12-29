@@ -35,6 +35,7 @@ import {
 import '@fontsource-variable/manrope'
 import './style.css'
 import { useVisit } from './useVisit'
+import { medicationSuggestions } from './medicalTerms'
 import { prompts, cases, sections, readingSteps } from './content'
 
 function Wave({ v }) {
@@ -96,8 +97,8 @@ function LanguagePack({ v }) {
           Проверить ещё раз
         </button>
       )}
-      <button className="link" onClick={() => v.chooseMode('vosk')}>
-        Использовать Vosk
+      <button className="link" onClick={() => v.chooseMode('tinyasr')}>
+        Использовать TinyASR
       </button>
       <button className="link" onClick={() => v.chooseMode('keyboard')}>
         Диктовать с клавиатуры
@@ -160,8 +161,8 @@ function Recorder({ v }) {
           disabled={v.busy}
           onChange={(e) => v.chooseMode(e.target.value)}
         >
-          <option value="vosk">Vosk · в браузере</option>
           <option value="tinyasr">Telegram TinyASR</option>
+          <option value="vosk">Vosk · в браузере</option>
           <option value="device">Встроенное распознавание</option>
           <option value="keyboard">Диктовка с клавиатуры</option>
         </select>
@@ -429,6 +430,17 @@ function Transcript({ v, open }) {
       <div ref={box} className={v.text ? 'words' : 'words empty'}>
         {v.text || 'Здесь появится текст разговора'}
       </div>
+      {v.original && (
+        <details className="dictionary">
+          <summary>Текст до коррекции</summary>
+          <div className="original">{v.original}</div>
+        </details>
+      )}
+      {!v.busy && medicationSuggestions(v.text).length > 0 && (
+        <button className="link review" onClick={() => open('text')}>
+          <Pill /> Проверить названия препаратов
+        </button>
+      )}
     </section>
   )
 }
@@ -579,6 +591,7 @@ function Modal({ kind, close, v }) {
   const help = kind === 'help',
     edit = kind === 'text',
     reset = kind === 'reset'
+  const suggestions = edit ? medicationSuggestions(entry) : []
   return (
     <dialog
       ref={dialog}
@@ -617,10 +630,14 @@ function Modal({ kind, close, v }) {
               вместе с числами.
             </p>
             <p>
-              Vosk и Telegram TinyASR работают в браузере. TinyASR распознаёт русскую речь локально и
+              По умолчанию выбран Telegram TinyASR. Оба движка, TinyASR и Vosk, работают в браузере. TinyASR
               уточняет текст после пауз. Аудио в Telegram не передаётся. Встроенное распознавание
               использует русский языковой пакет устройства, если браузер поддерживает локальный режим.
               Для диктовки через клавиатуру нажмите её микрофон самостоятельно.
+            </p>
+            <p>
+              Медицинский словарь исправляет сокращения в завершённых фразах. Раскройте «Текст до
+              коррекции», чтобы сверить изменения. Подсказки по лекарствам применяются вручную.
             </p>
             <p>
               Голоса не разделяются. Правила выделяют факты из общего текста и при завершении повторно
@@ -645,6 +662,20 @@ function Modal({ kind, close, v }) {
               value={entry}
               onChange={(e) => type(e.target.value)}
             />
+            {suggestions.length > 0 && (
+              <div className="suggestions">
+                <p>Сверьте название препарата. Нажмите на верный вариант, чтобы заменить его в тексте.</p>
+                {suggestions.map(({ index, from, to }) => (
+                  <button
+                    className="link"
+                    key={index}
+                    onClick={() => type(entry.slice(0, index) + to + entry.slice(index + from.length))}
+                  >
+                    {from} → {to}
+                  </button>
+                ))}
+              </div>
+            )}
             <button
               className="primary"
               onClick={() => {

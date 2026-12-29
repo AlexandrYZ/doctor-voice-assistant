@@ -76,7 +76,9 @@ for (const engine of [chromium, webkit]) {
           this.onstart()
         }
         send(final, interim = '') {
-          const results = final.map((transcript) => Object.assign([{ transcript }], { isFinal: true }))
+          const results = final.map((transcript) =>
+            Object.assign([{ transcript }], { isFinal: true }),
+          )
           if (interim) results.push(Object.assign([{ transcript: interim }], { isFinal: false }))
           this.onresult({ results })
         }
@@ -124,7 +126,9 @@ for (const engine of [chromium, webkit]) {
     await page.waitForFunction(() => document.querySelector('[aria-label="Пульс"]').value === '75')
     assert.equal(await field('Пульс').inputValue(), '75')
     assert.equal(
-      await page.evaluate(() => window.configs.every((o) => o.processLocally && o.langs[0] === 'ru-RU')),
+      await page.evaluate(() =>
+        window.configs.every((o) => o.processLocally && o.langs[0] === 'ru-RU'),
+      ),
       true,
     )
     await button('Дополнить запись').click()
@@ -134,8 +138,34 @@ for (const engine of [chromium, webkit]) {
     await mode.selectOption('vosk')
     await page.waitForFunction(() => document.querySelector('[aria-label="Пульс"]').value === '75')
     assert.equal(await field('Пульс').inputValue(), '75')
+    await mode.selectOption('device')
+    await button('Продолжить').click()
+    await page.waitForSelector('.recording')
+    const spoken = 'Полис ОМС из НИЛС. С операция 98%. Принимаю медформен.'
+    await page.evaluate((text) => (window.rec.next = [text]), spoken)
+    await button('Завершить').click()
+    await page.waitForSelector('.finished')
+    assert.match(
+      await page.locator('.words').textContent(),
+      /Полис ОМС и СНИЛС. Сатурация 98%. Принимаю медформен./,
+    )
+    assert.equal(await field('SpO₂').inputValue(), '98')
+    await page.getByText('Текст до коррекции').click()
+    assert.ok((await page.locator('details').innerText()).includes(spoken))
+    await button('Проверить названия препаратов').click()
+    await button('медформен → метформин').click()
+    await button('Обновить протокол').click()
+    assert.match(await page.locator('.words').textContent(), /Принимаю метформин/)
+    assert.equal(await field('Принимаемые препараты').inputValue(), 'Метформин')
+    await button('Изменить').click()
+    await page.locator('dialog textarea').fill(spoken)
+    await button('Обновить протокол').click()
+    assert.equal(await page.locator('.words').textContent(), spoken)
+    assert.equal(await page.locator('.transcript details').count(), 0)
     assert.deepEqual(
-      requests.filter((src) => src.includes('vosk') || src.includes('.tar.gz')),
+      requests.filter(
+        (src) => src.includes('vosk') || src.includes('.tar.gz') || src.includes('/tinyasr/'),
+      ),
       [],
     )
     assert.deepEqual(errors, [])

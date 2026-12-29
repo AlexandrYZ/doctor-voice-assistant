@@ -3,7 +3,7 @@ import { localRecognizer, checkRussian, installRussian } from './deviceSpeech'
 
 export function useDeviceSpeech() {
   const operation = useRef(0)
-  const [mode, select] = useState('vosk')
+  const [mode, select] = useState('tinyasr')
   const [pack, setPack] = useState({ state: 'checking' })
   const [revision, refresh] = useState(0)
   useEffect(() => {

@@ -37,15 +37,15 @@ const errors = {
   'not-allowed': 'Нет доступа к микрофону или распознаванию речи. Проверьте разрешения сайта.',
   'audio-capture': 'Проверьте, свободен ли микрофон.',
   'no-speech': 'Речь не обнаружена. Попробуйте ещё раз.',
-  'language-not-supported': 'Нет локальной поддержки русского языка. Выберите Vosk.',
-  'service-not-allowed': 'Браузер запретил встроенное распознавание. Выберите Vosk.',
-  network: 'Системное распознавание недоступно. Попробуйте Vosk.',
+  'language-not-supported': 'Нет локальной поддержки русского языка. Выберите TinyASR.',
+  'service-not-allowed': 'Браузер запретил встроенное распознавание. Выберите TinyASR.',
+  network: 'Системное распознавание недоступно. Попробуйте TinyASR.',
 }
 
 export function captureDevice({ signal, onReady, onText, onLevel, onEnd, quality }) {
   return new Promise((resolve, reject) => {
     const Api = localRecognizer()
-    if (!Api) throw new Error('Локальное распознавание недоступно. Выберите Vosk.')
+    if (!Api) throw new Error('Локальное распознавание недоступно. Выберите TinyASR.')
     const engine = new Api()
     engine.lang = 'ru-RU'
     engine.continuous = true
@@ -120,7 +120,7 @@ export function captureDevice({ signal, onReady, onText, onLevel, onEnd, quality
       onText(provisional.join(' '), false)
     }
     engine.onerror = (e) =>
-      finish(errors[e.error] || 'Встроенное распознавание прервано. Можно продолжить с Vosk.')
+      finish(errors[e.error] || 'Встроенное распознавание прервано. Можно продолжить с TinyASR.')
     engine.onend = () => finish()
     signal.throwIfAborted()
     signal.addEventListener('abort', cancel, { once: true })
@@ -128,7 +128,7 @@ export function captureDevice({ signal, onReady, onText, onLevel, onEnd, quality
     try {
       engine.start()
     } catch {
-      finish('Не удалось запустить системное распознавание. Выберите Vosk.')
+      finish('Не удалось запустить системное распознавание. Выберите TinyASR.')
     }
   })
 }
