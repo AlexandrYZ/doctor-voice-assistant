@@ -108,12 +108,13 @@ function LanguagePack({ v }) {
 }
 function KeyboardInput({ v }) {
   return (
-    <div className="keyboard-input">
+    <div className="keyboard-input ym-hide-content">
       <p>Коснитесь поля и нажмите микрофон на клавиатуре телефона. Протокол обновится по мере ввода.</p>
       <p className="notice">
         Клавиатура может отправлять речь в облако. Используйте вымышленные данные.
       </p>
       <textarea
+        className="ym-disable-keys"
         lang="ru"
         spellCheck={false}
         autoComplete="off"
@@ -407,7 +408,7 @@ function Transcript({ v, open }) {
     if (v.busy) box.current.scrollTop = box.current.scrollHeight
   }, [v.text])
   return (
-    <section className="card transcript">
+    <section className="card transcript ym-hide-content">
       <div className="row">
         <h2>
           <MessageSquareText />
@@ -467,6 +468,7 @@ function Field({ field: [key, name, unit], v }) {
     )
   const props = {
     id: key,
+    className: 'ym-disable-keys',
     'aria-label': name,
     onFocus: key === 'oxygen' ? v.revealOxygen : undefined,
     autoFocus: key === 'oxygen' && v.showOxygen && !value,
@@ -548,7 +550,7 @@ const Protocol = React.memo(
       }
     }
     return (
-      <section id="protocol" className="card protocol">
+      <section id="protocol" className="card protocol ym-hide-content">
         <div className="row">
           <h2>
             <FileText />
@@ -594,6 +596,7 @@ function Modal({ kind, close, v }) {
   const suggestions = edit ? medicationSuggestions(entry) : []
   return (
     <dialog
+      className={edit || kind === 'copy' ? 'ym-hide-content' : undefined}
       ref={dialog}
       onCancel={close}
       onClick={(e) => {
@@ -644,10 +647,13 @@ function Modal({ kind, close, v }) {
               проверяют ответы с учётом вопросов. Ручные исправления полей имеют приоритет.
             </p>
             <p>
-              Используйте вымышленные данные. Сайт не отправляет речь и текст на сервер. При диктовке с
-              клавиатуры обработкой звука управляет клавиатура, её настройки могут допускать облачную
-              обработку. После перезагрузки протокол исчезнет. Демо может ошибаться, особенно в
-              лекарствах, числах и отрицаниях. Проверяйте все поля.
+              Используйте вымышленные данные. Приложение обрабатывает речь и текст на устройстве.
+              При диктовке клавиатура может использовать облачные сервисы. После перезагрузки протокол
+              исчезнет. Проверяйте все поля, особенно лекарства, числа и отрицания.
+            </p>
+            <p>
+              На GitHub Pages Яндекс Метрика записывает действия на странице. В Вебвизоре скрыты
+              расшифровка, протокол и содержимое полей ввода.
             </p>
           </>
         ) : edit ? (
@@ -657,6 +663,7 @@ function Modal({ kind, close, v }) {
               правок.
             </p>
             <textarea
+              className="ym-disable-keys"
               aria-label="Текст разговора"
               placeholder="У меня кашель и насморк. Болею три дня…"
               value={entry}
@@ -687,7 +694,12 @@ function Modal({ kind, close, v }) {
             </button>
           </>
         ) : kind === 'copy' ? (
-          <textarea readOnly onFocus={(e) => e.target.select()} value={protocolText(v.fields)} />
+          <textarea
+            className="ym-disable-keys"
+            readOnly
+            onFocus={(e) => e.target.select()}
+            value={protocolText(v.fields)}
+          />
         ) : (
           <>
             <p>Текущая расшифровка и заполненные поля будут удалены.</p>
